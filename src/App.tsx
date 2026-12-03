@@ -292,7 +292,7 @@ export function App() {
                     onChange={(e) => handleGlobalLocationChange(e.target.value)}
                   >
                     <option value="__AUTO__">
-                      Auto IP: {ipLocation.shortLabel}
+                      Auto: {ipLocation.shortLabel}
                     </option>
                     <option value="IN-ALL">{t.locIN}</option>
                     <option value="GLOBAL">{t.locGlobal}</option>
