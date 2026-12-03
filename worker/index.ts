@@ -755,7 +755,36 @@ async function synthesizeCareerDraft(
   const cleanTitle = title.trim();
   const prompt = `Create a concise JSON career guide for a student after Class 10 / High School wanting to become "${cleanTitle}" (Location focus: ${country}/${region}). Notes: ${notes || 'None'}. Return ONLY valid JSON with keys: category, summary, daily_reality, try_it_week, myths_vs_facts (array of {myth, fact}), interest_tags (array), regional_route ({route_title, steps (array), syllabus_focus, duration_months, cost_tier, fee_estimate_local}), global_route ({route_title, steps (array), syllabus_focus, duration_months, cost_tier, fee_estimate_local}), free_resources (array of {stage_label, title, provider, url, resource_type} using ONLY verified free platforms like ncert.nic.in, swayam.gov.in, nptel.ac.in, khanacademy.org, ocw.mit.edu, freecodecamp.org, ndl.iitkgp.ac.in).`;
 
-  // 1. Try Cloudflare Workers AI if bound
+  // 1. Try Gemini API first when GEMINI_API_KEY secret / .dev.vars is configured
+  if (env.GEMINI_API_KEY) {
+    for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      try {
+        const gResp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        );
+        if (gResp.ok) {
+          const gJson: any = await gResp.json();
+          const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const jsonMatch = text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            return { draft: JSON.parse(jsonMatch[0]), engine: `gemini (${model})` };
+          }
+        }
+      } catch {
+        // Try fallback model or engine below
+      }
+    }
+  }
+
+  // 2. Fallback to Cloudflare Workers AI if bound
   if (env.AI) {
     try {
       const aiResp = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
@@ -768,32 +797,6 @@ async function synthesizeCareerDraft(
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         return { draft: JSON.parse(jsonMatch[0]), engine: 'cloudflare-workers-ai' };
-      }
-    } catch {
-      // Fall through to Gemini or offline template
-    }
-  }
-
-  // 2. Try Gemini API if key is set in .dev.vars
-  if (env.GEMINI_API_KEY) {
-    try {
-      const gResp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${env.GEMINI_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' },
-          }),
-        }
-      );
-      if (gResp.ok) {
-        const gJson: any = await gResp.json();
-        const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (text) {
-          return { draft: JSON.parse(text), engine: 'gemini-api' };
-        }
       }
     } catch {
       // Fall through to local structured synthesizer

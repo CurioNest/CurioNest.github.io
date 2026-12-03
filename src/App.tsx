@@ -262,111 +262,95 @@ export function App() {
 
   return (
     <div>
-      {/* Floating Pill Navbar (Bharsha-inspired) */}
+      {/* Compact Floating Pill Navbar */}
       <div className="navbar-wrap no-print">
         <header className="navbar">
           <div className="navbar-inner">
-            <div className="brand" onClick={() => switchTab('finder')}>
-              <img
-                src="./curionest-logo.png"
-                alt="CurioNest Logo"
-                style={{
-                  height: 48,
-                  width: 'auto',
-                  borderRadius: 12,
-                  objectFit: 'contain',
-                  background: '#ffffff',
-                  padding: '2px 6px',
-                  boxShadow: '0 4px 12px rgba(13, 148, 136, 0.16)',
-                }}
-              />
-              <div>
-                <div className="brand-title">{t.brandName}</div>
-                <div className="brand-sub">{t.brandSub}</div>
+            <div className="navbar-top">
+              <div className="brand" onClick={() => switchTab('finder')}>
+                <img
+                  src="./curionest-logo.png"
+                  alt="CurioNest Logo"
+                  className="brand-img"
+                />
+                <div>
+                  <div className="brand-title">{t.brandName}</div>
+                  <div className="brand-sub">{t.brandSub}</div>
+                </div>
+              </div>
+
+              <div className="nav-controls">
+                <div
+                  className="location-pill"
+                  title={manualLocation ? 'Selected Location' : `Auto-detected from IP (${userLocation.shortLabel})`}
+                >
+                  <MapPin size={13} color="#0d9488" style={{ flexShrink: 0 }} />
+                  <select
+                    className="location-select"
+                    aria-label="Location"
+                    value={manualLocation ? toLocationKey(manualLocation.country, manualLocation.region) : '__AUTO__'}
+                    onChange={(e) => handleGlobalLocationChange(e.target.value)}
+                  >
+                    <option value="__AUTO__">
+                      Auto IP: {ipLocation.shortLabel}
+                    </option>
+                    <option value="IN-ALL">{t.locIN}</option>
+                    <option value="GLOBAL">{t.locGlobal}</option>
+                    {INDIA_STATES_AND_UTS.map((r) => (
+                      <option key={r.code} value={r.code}>
+                        India — {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-sm nav-theme-btn"
+                  onClick={() => setDarkMode((v) => !v)}
+                  aria-label="Toggle Dark Mode"
+                >
+                  {darkMode ? <Sun size={14} /> : <Moon size={14} />}
+                  <span className="desktop-only">{darkMode ? t.lightMode : t.darkMode}</span>
+                </button>
+
+                <select
+                  className="lang-select"
+                  aria-label="Language"
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as LanguageCode)}
+                >
+                  <option value="en">English</option>
+                  <option value="bn">বাংলা</option>
+                  <option value="hi">हिन्दी</option>
+                </select>
               </div>
             </div>
 
             <nav className="nav-links">
               <button type="button" className={`nav-btn ${tab === 'finder' ? 'active' : ''}`} onClick={() => switchTab('finder')}>
-                <Sparkles size={14} /> {t.navFinder}
+                <Sparkles size={13} /> {t.navFinder}
               </button>
               <button type="button" className={`nav-btn ${tab === 'explore' ? 'active' : ''}`} onClick={() => switchTab('explore')}>
-                <Grid size={14} /> {t.navExplore} ({stats.totalCareers})
+                <Grid size={13} /> {t.navExplore} ({stats.totalCareers})
               </button>
               <button type="button" className={`nav-btn ${tab === 'scholarships' ? 'active' : ''}`} onClick={() => switchTab('scholarships')}>
-                <Award size={14} /> {t.navScholarships} ({stats.scholarships})
+                <Award size={13} /> {t.navScholarships} ({stats.scholarships})
               </button>
               <button type="button" className={`nav-btn ${tab === 'stories' ? 'active' : ''}`} onClick={() => switchTab('stories')}>
-                <BookHeart size={14} /> {t.navStories} ({stats.stories})
+                <BookHeart size={13} /> {t.navStories} ({stats.stories})
               </button>
               <button type="button" className={`nav-btn ${tab === 'contribute' ? 'active' : ''}`} onClick={() => switchTab('contribute')}>
-                <PlusCircle size={14} /> {t.navContribute}
+                <PlusCircle size={13} /> {t.navContribute}
               </button>
               <button type="button" className={`nav-btn ${tab === 'teacher' ? 'active' : ''}`} onClick={() => switchTab('teacher')}>
-                <GraduationCap size={14} /> {lang === 'bn' ? 'শিক্ষক কিট' : lang === 'hi' ? 'शिक्षक किट' : 'Teachers'}
+                <GraduationCap size={13} /> {lang === 'bn' ? 'শিক্ষক কিট' : lang === 'hi' ? 'शिक्षक किट' : 'Teachers'}
               </button>
               <button type="button" className={`nav-btn ${tab === 'review' ? 'active' : ''}`} onClick={() => switchTab('review')}>
-                <ShieldCheck size={14} /> {t.navReview}
+                <ShieldCheck size={13} /> {t.navReview}
                 {pendingCount > 0 && <span className="badge-count">{pendingCount}</span>}
               </button>
             </nav>
-
-            <div className="nav-controls">
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  background: 'var(--bg)',
-                  border: '1.5px solid var(--border)',
-                  borderRadius: 999,
-                  padding: '3px 10px',
-                  fontSize: '0.78rem',
-                }}
-                title={manualLocation ? 'Selected Location' : `Auto-detected from IP (${userLocation.shortLabel})`}
-              >
-                <MapPin size={13} color="#0d9488" />
-                <select
-                  className="lang-select"
-                  aria-label="Location"
-                  style={{ border: 'none', padding: '2px 4px', background: 'transparent', maxWidth: 165, fontSize: '0.78rem', fontWeight: 700 }}
-                  value={manualLocation ? toLocationKey(manualLocation.country, manualLocation.region) : '__AUTO__'}
-                  onChange={(e) => handleGlobalLocationChange(e.target.value)}
-                >
-                  <option value="__AUTO__">
-                    Auto IP: {ipLocation.shortLabel}
-                  </option>
-                  <option value="IN-ALL">{t.locIN}</option>
-                  <option value="GLOBAL">{t.locGlobal}</option>
-                  {INDIA_STATES_AND_UTS.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      India — {r.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setDarkMode((v) => !v)}
-                aria-label="Toggle Dark Mode"
-              >
-                {darkMode ? <Sun size={15} /> : <Moon size={15} />}
-                <span className="desktop-only">{darkMode ? t.lightMode : t.darkMode}</span>
-              </button>
-
-              <select
-                className="lang-select"
-                aria-label="Language"
-                value={lang}
-                onChange={(e) => setLang(e.target.value as LanguageCode)}
-              >
-                <option value="en">English</option>
-                <option value="bn">বাংলা</option>
-                <option value="hi">हिन्दी</option>
-              </select>
-            </div>
           </div>
         </header>
       </div>
