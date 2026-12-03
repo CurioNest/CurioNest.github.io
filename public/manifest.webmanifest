@@ -1,0 +1,21 @@
+{
+  "name": "CurioNest — Free Global Career, Syllabus & Scholarship Guide",
+  "short_name": "CurioNest",
+  "description": "Zero-login, non-profit career pathways, free study links, and state-to-global scholarships for curious students.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffdf8",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "./curionest-logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

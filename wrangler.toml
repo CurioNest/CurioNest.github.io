@@ -1,0 +1,13 @@
+name = "curionest"
+main = "worker/index.ts"
+compatibility_date = "2025-02-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "curionest"
+database_id = "e0cccc06-9411-4438-abac-0446927f25d6"
+migrations_dir = "migrations"
+
+# Cloudflare Workers AI binding for zero-cost career drafting:
+[ai]
+binding = "AI"

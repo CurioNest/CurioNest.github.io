@@ -1,0 +1,36 @@
+{
+  "name": "curionest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CurioNest — Non-profit, zero-login, community- and AI-assisted global career & scholarship hub hosted on GitHub Pages + Cloudflare Workers + D1.",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev:worker\" \"npm run dev:web\"",
+    "dev:worker": "wrangler dev worker/index.ts --port 8787 --local",
+    "dev:web": "vite --port 5173",
+    "build": "vite build",
+    "deploy:worker": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply curionest --local",
+    "db:seed": "node scripts/build-seed.mjs && node scripts/apply-seed.mjs --local",
+    "db:reset": "node scripts/build-seed.mjs && wrangler d1 execute curionest --local --file=migrations/0001_init.sql && node scripts/apply-seed.mjs --local",
+    "db:reset:remote": "node scripts/build-seed.mjs && wrangler d1 execute curionest --remote --yes --file=migrations/0001_init.sql && node scripts/apply-seed.mjs --remote",
+    "test:seed": "node scripts/verify-seed.mjs"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "hono": "^4.7.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "wrangler": "^3.109.0"
+  }
+}
