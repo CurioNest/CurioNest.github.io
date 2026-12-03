@@ -209,6 +209,16 @@ export function CareerDetailModal({
         .join(' ')
     : '';
 
+  function handlePrintCareerModal() {
+    document.body.classList.add('print-modal-only');
+    const cleanup = () => {
+      document.body.classList.remove('print-modal-only');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+  }
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
@@ -219,6 +229,22 @@ export function CareerDetailModal({
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div
+              className="print-only"
+              style={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '1.5px solid #cbd5e1',
+                paddingBottom: 8,
+                marginBottom: 4,
+                fontSize: '0.8rem',
+                color: '#475569',
+              }}
+            >
+              <strong>CurioNest — Verified Career Roadmap, Syllabus & Scholarships</strong>
+              <span>https://curionest.github.io/</span>
+            </div>
+
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
@@ -259,7 +285,7 @@ export function CareerDetailModal({
                 >
                   <Bookmark size={14} fill={careerSaved ? 'currentColor' : 'none'} /> {careerSaved ? t.savedBtn : t.saveBtn}
                 </button>
-                <button type="button" className="btn btn-sm" onClick={() => window.print()}>
+                <button type="button" className="btn btn-sm" onClick={handlePrintCareerModal}>
                   <Printer size={14} /> {t.printPdf}
                 </button>
                 <button type="button" className="btn btn-indigo btn-sm" onClick={() => setShowStoryForm((v) => !v)}>
@@ -552,7 +578,7 @@ export function CareerDetailModal({
                       <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
                         {st.author_name} — <span className="muted">{st.author_location} ({st.background})</span>
                       </div>
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <div className="no-print" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                         <ReadAloudButton text={`${st.author_name}. ${st.story} ${st.advice_for_10th}`} lang={lang} compact />
                         <button
                           type="button"
