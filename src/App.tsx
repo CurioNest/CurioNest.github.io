@@ -146,6 +146,11 @@ export function App() {
 
     refreshAll().then((resolvedLoc) => {
       const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q && q.trim()) {
+        setGlobalQuery(q.trim());
+        setTab('explore');
+      }
       const slug = params.get('career');
       if (slug) {
         openCareer(slug, resolvedLoc.country, resolvedLoc.region);
@@ -157,6 +162,21 @@ export function App() {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  useEffect(() => {
+    const defaultTitle = 'CurioNest — Free Career Guide, Syllabus & Scholarships After 10th & 12th';
+    const defaultDesc =
+      'Explore 1,000+ career paths after Class 10 & 12 beyond doctor & engineer. Zero-login guide with 4,000+ free NCERT/SWAYAM/NPTEL links & 95 state-to-global scholarships.';
+    const metaDesc = document.querySelector('meta[name="description"]');
+
+    if (detail?.career) {
+      document.title = `${detail.career.title} — Roadmap, Syllabus & Scholarships | CurioNest`;
+      if (metaDesc) metaDesc.setAttribute('content', detail.career.summary.slice(0, 158));
+    } else {
+      document.title = defaultTitle;
+      if (metaDesc) metaDesc.setAttribute('content', defaultDesc);
+    }
+  }, [detail]);
 
   function handleGlobalLocationChange(value: string) {
     if (value === '__AUTO__') {
